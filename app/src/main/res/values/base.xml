@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Aster</string>
+    <style name="Aster" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#161521</item>
+        <item name="android:colorAccent">#FFBA85</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

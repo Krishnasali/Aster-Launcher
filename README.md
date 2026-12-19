@@ -1,2 +1,3 @@
-# Aster-Launcher
-An offline Android home screen built with Kotlin and Jetpack Compose. Search apps, switch workspaces and design your own dock.
+# Aster Launcher
+
+A Kotlin and Jetpack Compose home screen for Android 8 and above, with two independent docks and offline app search.
