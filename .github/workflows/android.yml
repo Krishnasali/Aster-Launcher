@@ -1,7 +1,7 @@
 name: Android
 on:
   push:
-    paths-ignore: ["docs/**", "**.md"]
+    paths: ["app/**", "ci/**", "gradle/**", "gradlew*", "*.gradle.kts", "gradle.properties"]
   pull_request:
   workflow_dispatch:
 permissions:

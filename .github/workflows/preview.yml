@@ -1,0 +1,39 @@
+name: Publish tested preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preview:
+    if: github.repository == 'Krishnasali/Aster-Launcher' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD: '50612351565'
+      REVISION: 'c243c0ea1ec8b393a4631092dd64fcd8dcc6e6c7'
+    steps:
+      - name: Verify source and download the tested build
+        run: |
+          set -eu
+          test "$(gh run view "$BUILD" --json conclusion,headSha --jq '.conclusion + ":" + .headSha')" = "success:$REVISION"
+          gh run download "$BUILD" --name aster-apk
+          echo '20c0b02e59119a8fcfb4148b26caf09511af5a89c3a297d8fe39bc970d0371be  Aster-0.1.0.apk' | sha256sum --check -
+          sha256sum --check SHA256SUMS
+      - name: Publish the Android preview
+        run: |
+          set -eu
+          if ! gh release view v0.1.0 >/dev/null 2>&1; then
+            gh release create v0.1.0 Aster-0.1.0.apk SHA256SUMS --prerelease --target "$REVISION" \
+              --title "Aster 0.1.0 · Android preview" \
+              --notes "Install Aster-0.1.0.apk on Android 8 or newer. Open Aster to try it, then use Customize to select the default Home app. Return to your previous launcher through Android Home app settings. This build was tested on an Android 14 emulator and uses a temporary signing key. A future build may require uninstalling this one."
+          fi
+          mkdir verify
+          gh release download v0.1.0 --dir verify --pattern 'Aster-0.1.0.apk'
+          cmp Aster-0.1.0.apk verify/Aster-0.1.0.apk
+          gh release view v0.1.0 --json url,assets --jq '.url, .assets[].url'
