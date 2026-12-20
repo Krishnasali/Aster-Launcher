@@ -22,6 +22,8 @@ jobs:
         run: |
           set -eu
           test "$(gh run view "$BUILD" --json conclusion,headSha --jq '.conclusion + ":" + .headSha')" = "success:$REVISION"
+          gh api "repos/$GH_REPO/compare/$REVISION...$GITHUB_SHA" --jq '.files[].filename' > changes.txt
+          if grep -Ev "^(docs/|README.md$|[.]github/workflows/)" changes.txt; then exit 1; fi
           gh run download "$BUILD" --name aster-apk
           echo '20c0b02e59119a8fcfb4148b26caf09511af5a89c3a297d8fe39bc970d0371be  Aster-0.1.0.apk' | sha256sum --check -
           sha256sum --check SHA256SUMS
@@ -29,7 +31,7 @@ jobs:
         run: |
           set -eu
           if ! gh release view v0.1.0 >/dev/null 2>&1; then
-            gh release create v0.1.0 Aster-0.1.0.apk SHA256SUMS --prerelease --target "$REVISION" \
+            gh release create v0.1.0 Aster-0.1.0.apk SHA256SUMS --prerelease --target "$GITHUB_SHA" \
               --title "Aster 0.1.0 · Android preview" \
               --notes "Install Aster-0.1.0.apk on Android 8 or newer. Open Aster to try it, then use Customize to select the default Home app. Return to your previous launcher through Android Home app settings. This build was tested on an Android 14 emulator and uses a temporary signing key. A future build may require uninstalling this one."
           fi
